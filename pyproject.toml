@@ -1,0 +1,19 @@
+[project]
+name = "rag-study"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Artsiom Shulvinski", email = "sulvinskijartiom@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=3.76.1",
+]
+
+[project.scripts]
+rag-study = "rag_study:main"
+
+[build-system]
+requires = ["uv_build>=0.13.16,<0.14.0"]
+build-backend = "uv_build"
