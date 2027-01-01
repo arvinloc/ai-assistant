@@ -4,3 +4,8 @@ psycopg[binary]
 python-dotenv
 langchain
 langchain-openai
+fastapi
+uvicorn
+sqlalchemy
+alembic
+pydantic-settings

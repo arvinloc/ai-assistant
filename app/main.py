@@ -16,11 +16,10 @@ load_dotenv()
 
 EMBEDDING_MODEL=os.environ["EMBEDDING_MODEL"]
 CHAT_MODEL=os.environ["CHAT_MODEL"]
-DIMENSIONS=2048
+DIMENSIONS=4096
 DATABASE_URL = os.environ["DATABASE_URL"]
 
 BASE_DIR=Path(__file__).resolve().parent.parent
-
 SYSTEM_PROMPT = """Ты ассистент поддержки SaaS-сервиса. Отвечай кратко на русском.
 Факты о сервисе бери только из найденных фрагментов базы знаний.
 Если ответа в них нет, скажи: «В базе знаний нет информации для ответа».
@@ -97,18 +96,15 @@ def get_context(question:str):
     ]
 
 
-def answer(question:str,llm:ChatOpenAI):
-    context = get_context(question)
-
+def answer(question: str, llm: ChatOpenAI) -> str:
+    chunks = get_context(question)
+    context_str = "\n\n".join(f"[{c['id']}] {c['content']}" for c in chunks)
     prompt = ChatPromptTemplate.from_messages([
-        ("system",SYSTEM_PROMPT),
-        ("human",f"Контекст: {context}, Вопрос {question}")
+        ("system", SYSTEM_PROMPT),
+        ("human", "Контекст:\n{context}\n\nВопрос: {question}"),
     ])
-
     chain = prompt | llm
-
-    return chain.invoke({"context":context,"question":question}).text
-
+    return chain.invoke({"context": context_str, "question": question}).content
 
 @tool
 def search_base(question):
@@ -142,6 +138,7 @@ def main():
                     "Перед ответом пользователю по поводу проекта, найди дополнительную информацию через инструмент: search_base"
             )        
         if "search" in sys.argv:
+            print("search")
             for id, content,distance in search(question=question,top_k=top_k):
                 print(f'id: {id}, расстояние: {distance}')
                 print(content)
